@@ -145,7 +145,12 @@ function apply_swap!(state::Vector{T}, target1::Int, target2::Int) where T
         digits1p=copy(digits1)
         digits1p[target1]=digits1[target2]
         digits1p[target2]=digits1[target1]
-        state[i+1] = state[original_integer(digits1p)+1]
+        j = original_integer(digits1p)
+        # Swap each pair of amplitudes once; assigning state[i+1] directly
+        # overwrites the value that index j still needs.
+        if j > i
+            state[i+1], state[j+1] = state[j+1], state[i+1]
+        end
     end
 end
 
@@ -174,20 +179,21 @@ end
 @doc "apply_swap!(state::Matrix{T}, target1::Int, target2::Int) This function applies a swap operation to a given state and modifies the state in place."
 function apply_swap!(state::Matrix{T}, target1::Int, target2::Int) where T
     particles = log2(size(state, 1)) |> Int
-    for (i, j) in Base.Iterators.product(0:size(state, 1)-1, 0:size(state, 2)-1)
+    for i in 0:size(state, 1)-1
         digits1 = base_2(i, pad=particles)
-        digits2 = base_2(j, pad=particles)
-        
+
         # Swap target1 and target2 in the binary representation
         digits1p = copy(digits1)
-        digits2p = copy(digits2)
         digits1p[target1] = digits1[target2]
         digits1p[target2] = digits1[target1]
-        digits2p[target1] = digits2[target2]
-        digits2p[target2] = digits2[target1]
-        
-        # Update the new_state matrix
-        state[i+1, j+1] = state[original_integer(digits1p)+1, original_integer(digits2p)+1]
+        j = original_integer(digits1p)
+
+        # The swap is its own inverse, so exchanging rows i, j and then
+        # columns i, j once per pair gives SWAP*state*SWAP in place.
+        if j > i
+            state[[i+1, j+1], :] = state[[j+1, i+1], :]
+            state[:, [i+1, j+1]] = state[:, [j+1, i+1]]
+        end
     end
 end
 
