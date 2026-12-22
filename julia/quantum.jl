@@ -290,6 +290,8 @@ function parity_operator(particles)
 end
 
 function original_integer(list)
+    # An empty list of digits is 0, as FromDigits[{}, 2] in Mathematica.
+    isempty(list) && return 0
     return parse(Int, join(list); base=2)
 end
 
@@ -467,9 +469,8 @@ end
 @doc "extract_digits(in::Int, target::Int) This function extracts the digits of a number in a given base. Same as implemented by Carlos in Mathematica"
 function extract_digits(in::Int, target::Int)
     inlist = base_2(in)
-    targetlist = base_2(target, pad=length(inlist))
-    println("inlist: ", inlist)
-    println("targetlist: ", targetlist)
+    # Only the low bits of target that line up with in count, as IntegerDigits[target, 2, len] in Mathematica.
+    targetlist = last(base_2(target, pad=length(inlist)), length(inlist))
     indices0 = findall(x -> x == 0, targetlist)
     indices1 = findall(x -> x == 1, targetlist)
     return (original_integer(inlist[indices0]),quantum.original_integer(inlist[indices1]))
