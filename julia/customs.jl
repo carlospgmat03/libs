@@ -7,7 +7,7 @@ using LinearAlgebra
 export custom_unique
 
 # Custom function to check if two complex numbers are approximately equal
-function is_approx_equal(x, y)
+function is_approx_equal(x, y, tolerance)
     return norm(x - y) < tolerance
 end
 
@@ -15,7 +15,7 @@ end
 function custom_unique(list; tolerance=1e-8)
     filtered_vals = []
     for v in list
-        if all(!is_approx_equal(v, fv) for fv in filtered_vals)
+        if all(!is_approx_equal(v, fv, tolerance) for fv in filtered_vals)
             push!(filtered_vals, v)
         end
     end
